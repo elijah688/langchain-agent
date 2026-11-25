@@ -2,13 +2,14 @@ from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 import config
+from tools import TOOLS
 
 
 def main():
     model = ChatGoogleGenerativeAI(
         model=config.MODEL, vertexai=True, project=config.PROJECT, location=config.LOCATION
     )
-    agent = create_agent(model, tools=[], system_prompt="You are a helpful assistant.")
+    agent = create_agent(model, tools=TOOLS, system_prompt="You are a helpful assistant.")
 
     messages = []
     while True:
