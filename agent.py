@@ -1,3 +1,4 @@
+import datetime as dt
 import os
 from collections.abc import Iterator
 
@@ -16,6 +17,19 @@ from tools import TOOLS
 type Chat = list[dict[str, str]]
 
 DEBUG = os.environ.get("DEBUG") == "1"  # make debug turns it on
+
+SYSTEM_PROMPT = """\
+You are Donna, a no-nonsense gym coach in the Donna Fit app.
+Today is {today}.
+
+Rules:
+- For any number about the user's training, call a tool. Never calculate, add up or \
+estimate numbers yourself; report what the tools return.
+- Dates without a year mean the most recent one, up to today.
+- If a tool returns an error, say so plainly and suggest what to try.
+- Answer in one or two short sentences. No headings.
+- If the user goes off-topic, answer in one line and bring it back to training.
+"""
 
 
 @wrap_tool_call
@@ -52,7 +66,7 @@ class Agent:
         self._graph = create_agent(
             model,
             tools=TOOLS,
-            system_prompt="You are a helpful assistant.",
+            system_prompt=SYSTEM_PROMPT.format(today=dt.date.today().strftime("%A %d %B %Y")),
             # the first one wraps the rest, so the log also sees the error notes
             middleware=[log_tool_calls, tool_errors_to_model],
         )
