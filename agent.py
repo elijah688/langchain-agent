@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 from langchain.agents import create_agent
 from langchain.agents.middleware import wrap_tool_call
 from langchain_core.language_models import BaseChatModel
@@ -44,8 +46,23 @@ class Agent:
     def ask(self, messages: Chat) -> list[AnyMessage] | None:
         """Run the agent on the chat so far. Returns the longer chat, or None at the turn cap."""
         try:
-            # each lap is 2 graph steps (model, then tools), so this allows MAX_TURNS model calls
-            limit = {"recursion_limit": 2 * config.MAX_TURNS}
-            return self._graph.invoke({"messages": messages}, limit)["messages"]
+            return self._graph.invoke({"messages": messages}, self._limit())["messages"]
         except GraphRecursionError:
             return None
+
+    def stream(self, messages: Chat) -> Iterator[str]:
+        """Like ask, but yields the answer's text piece by piece as the model writes it."""
+        try:
+            # stream_mode="messages" hands over every bit of every message as it's made
+            for piece, meta in self._graph.stream(
+                {"messages": messages}, self._limit(), stream_mode="messages"
+            ):
+                # only the model's text; skip tool results and the tool-call bits
+                if meta.get("langgraph_node") == "model" and piece.text:
+                    yield piece.text
+        except GraphRecursionError:
+            yield "\nStopped: too many tool calls in a row."
+
+    def _limit(self) -> dict:
+        # each lap is 2 graph steps (model, then tools), so this allows MAX_TURNS model calls
+        return {"recursion_limit": 2 * config.MAX_TURNS}
