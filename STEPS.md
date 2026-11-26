@@ -15,8 +15,8 @@
 - [x] One path: `ask` removed, the terminal chat and Gradio both run on `Agent.stream`; history keeps the answer text only
 - [x] See the tool calls: `log_tool_calls` middleware prints `[tool] name(args) -> result` when `DEBUG=1`; `make debug`
 - [x] Donna system prompt with today's date: tools for every number, short answers, back to training when off-topic
+- [x] Tests with a fake model: `tests/test_agent.py`, 7 tests (tools, unknown exercise, bad date, turn cap, streaming, memory), `make test`
 
 ## To do
 
-- [ ] Tests with a fake model, like stage 2
 - [ ] LangGraph: the same agent as a graph, with memory and a retry path
