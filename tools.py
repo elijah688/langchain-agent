@@ -3,12 +3,12 @@ from pathlib import Path
 
 from langchain.tools import tool
 
-from lift_log import parse_log, personal_records, weekly_volume
+from lift_log import Session, parse_log, personal_records, weekly_volume
 
 LOG_FILE = Path(__file__).parent / "data" / "lifts.log"
 
 
-def _sessions():
+def _sessions() -> list[Session]:
     return parse_log(LOG_FILE.read_text())
 
 
