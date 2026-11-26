@@ -4,16 +4,16 @@ from collections.abc import Iterator
 from langchain.agents import create_agent
 from langchain.agents.middleware import wrap_tool_call
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AnyMessage, ToolMessage
+from langchain_core.messages import ToolMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.errors import GraphRecursionError
 
 import config
 from tools import TOOLS
 
-# A chat is a list of messages: plain {"role": ..., "content": ...} dicts for what we add,
-# LangChain message objects (HumanMessage, AIMessage, ToolMessage) for what the agent adds.
-type Chat = list[AnyMessage | dict[str, str]]
+# A chat is a list of {"role": "user" | "assistant", "content": text} dicts.
+# Only the text is kept: the model calls a tool again if it needs a number again.
+type Chat = list[dict[str, str]]
 
 DEBUG = os.environ.get("DEBUG") == "1"  # make debug turns it on
 
@@ -57,15 +57,8 @@ class Agent:
             middleware=[log_tool_calls, tool_errors_to_model],
         )
 
-    def ask(self, messages: Chat) -> list[AnyMessage] | None:
-        """Run the agent on the chat so far. Returns the longer chat, or None at the turn cap."""
-        try:
-            return self._graph.invoke({"messages": messages}, self._limit())["messages"]
-        except GraphRecursionError:
-            return None
-
     def stream(self, messages: Chat) -> Iterator[str]:
-        """Like ask, but yields the answer's text piece by piece as the model writes it."""
+        """Run the agent on the chat so far, yielding the answer's text as the model writes it."""
         try:
             # stream_mode="messages" hands over every bit of every message as it's made
             for piece, meta in self._graph.stream(

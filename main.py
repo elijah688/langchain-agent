@@ -10,13 +10,13 @@ def main() -> None:
         except EOFError, KeyboardInterrupt:
             break
         messages.append({"role": "user", "content": prompt})
-        result = agent.ask(messages)
-        if result is None:
-            messages.pop()  # drop the prompt that never got an answer
-            print("ai> Stopped: too many tool calls in a row.")
-            continue
-        messages = result
-        print("ai>", messages[-1].text)
+        print("ai> ", end="", flush=True)
+        reply = ""
+        for piece in agent.stream(messages):
+            print(piece, end="", flush=True)
+            reply += piece
+        print()
+        messages.append({"role": "assistant", "content": reply})
 
 
 if __name__ == "__main__":
