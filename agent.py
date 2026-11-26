@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 
 from langchain.agents import create_agent
@@ -13,6 +14,18 @@ from tools import TOOLS
 # A chat is a list of messages: plain {"role": ..., "content": ...} dicts for what we add,
 # LangChain message objects (HumanMessage, AIMessage, ToolMessage) for what the agent adds.
 type Chat = list[AnyMessage | dict[str, str]]
+
+DEBUG = os.environ.get("DEBUG") == "1"  # make debug turns it on
+
+
+@wrap_tool_call
+def log_tool_calls(request, handler) -> ToolMessage:
+    """Middleware around every tool call: with DEBUG=1, print what was called and what came back."""
+    result = handler(request)
+    if DEBUG:
+        call = request.tool_call
+        print(f"  [tool] {call['name']}({call['args']}) -> {getattr(result, 'content', result)}")
+    return result
 
 
 @wrap_tool_call
@@ -40,7 +53,8 @@ class Agent:
             model,
             tools=TOOLS,
             system_prompt="You are a helpful assistant.",
-            middleware=[tool_errors_to_model],
+            # the first one wraps the rest, so the log also sees the error notes
+            middleware=[log_tool_calls, tool_errors_to_model],
         )
 
     def ask(self, messages: Chat) -> list[AnyMessage] | None:
