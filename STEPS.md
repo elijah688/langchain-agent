@@ -12,6 +12,7 @@
 - [x] Error handling: `wrap_tool_call` middleware turns a tool that raises into an error message for the model; unknown tool names were already handled by LangChain
 - [x] Parallel tool calls: free. LangChain already runs the tool calls from one reply at the same time (proved with the stage 2 barrier trick: 2 tools that only finish together both returned ok)
 - [x] Streaming into Gradio: `Agent.stream()` uses `stream_mode="messages"` and yields the model's text; `respond` yields the growing reply
+- [x] One path: `ask` removed, the terminal chat and Gradio both run on `Agent.stream`; history keeps the answer text only
 - [x] See the tool calls: `log_tool_calls` middleware prints `[tool] name(args) -> result` when `DEBUG=1`; `make debug`
 
 ## To do
