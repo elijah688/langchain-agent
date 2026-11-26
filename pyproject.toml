@@ -16,6 +16,8 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+# a langsmith internals warning on Python 3.14, not from our code
+filterwarnings = ["ignore::DeprecationWarning:langsmith.*"]
 
 [tool.ruff]
 line-length = 100
